@@ -9,6 +9,8 @@ WORKDIR /var/www/html
 
 # ローカル開発（アプリ未初期化時はコンテナを待機、初期化後はartisan serve起動）
 FROM base AS development
+# 警告をレスポンスに出さずログへ（Deprecated等がJSONに混ざるのを防ぐ）
+RUN printf 'display_errors=Off\nlog_errors=On\n' > "$PHP_INI_DIR/conf.d/dev.ini"
 EXPOSE 8000
 CMD ["sh", "-c", "if [ -f artisan ]; then php artisan serve --host=0.0.0.0 --port=8000; else tail -f /dev/null; fi"]
 

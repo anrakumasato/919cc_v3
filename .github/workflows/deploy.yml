@@ -18,9 +18,13 @@ jobs:
           key: ${{ secrets.SERVER_SSH_KEY }}
           command_timeout: 10m
           script: |
+            # 途中で失敗したら（git pullの衝突など）デプロイを中断する
+            set -e
             cd /srv/919cc
             git pull origin main
             docker compose -f docker-compose.prod.yml up -d --build frontend
             docker compose -f docker-compose.prod.yml restart backend
             docker compose -f docker-compose.prod.yml up -d nginx
+            # コンテナ再作成でIPが変わるため、nginxに名前解決をやり直させる
+            docker compose -f docker-compose.prod.yml restart nginx
             docker image prune -f
